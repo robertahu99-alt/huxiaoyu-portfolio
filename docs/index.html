@@ -2175,7 +2175,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
     button.hidden = true;
     document.body.append(button);
     function check() {
-      const failed = [...document.images].filter(img => img.getAttribute('src') && img.complete && !img.naturalWidth && img.getClientRects().length);
+      const failed = [...document.images].filter(img => img.getAttribute('src') && img.complete && !img.naturalWidth && (img.getClientRects().length || img.closest('#portfolioImages')));
       button.hidden = !failed.length;
       return failed;
     }
@@ -2193,7 +2193,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
   <script>document.getElementById('backgroundMusic').volume = matchMedia('(pointer:coarse)').matches ? .12 : .30;</script>
 
   <dialog id="recordDialog" class="record-dialog" aria-label="原创音乐唱片架">
-    <p id="recordLoading" role="status" style="position:absolute;top:22%;left:0;right:0;text-align:center;color:#d8c7aa;pointer-events:none">正在打开唱片架…</p>
+    <p id="recordLoading" role="status" style="position:absolute;z-index:2;top:22%;left:0;right:0;text-align:center;color:#d8c7aa;pointer-events:none">正在打开唱片架…</p>
     <iframe id="recordFrame" title="原创音乐唱片架"></iframe>
     <form method="dialog"><button class="top-pill-btn" autofocus>关闭唱片架</button></form>
   </dialog>
