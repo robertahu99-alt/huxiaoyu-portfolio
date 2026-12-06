@@ -199,7 +199,7 @@ html.embedded header { display: none; }
 .back-btn:hover{border-color:rgba(255,255,255,.65)}
 .status-msg{font:12px/1.5 system-ui,sans-serif;color:#d8a48f;margin-top:10px}
 
-@media(max-width:760px){
+@media(max-width:760px) and (orientation:portrait){
   .wave{transform:rotateY(-6deg) scale(.62)}
   .ai-note{top:56px;letter-spacing:.2em}
   .open-case{grid-template-columns:1fr;justify-items:center;gap:26px}
@@ -271,7 +271,7 @@ html.shelf-entering.from-curtain { --shelf-start: 110ms; }
 html.embedded:not(.record-open) body{touch-action:none;overscroll-behavior:none}
 html.shelf-closing body{opacity:0;transform:translate3d(0,-12vh,0);transition:opacity .2s,transform .2s;will-change:transform,opacity}
 html.shelf-closing .case-slot,html.shelf-closing .case{animation:none!important;transition:none!important}
-@media(max-width:760px){
+@media(max-width:760px) and (orientation:portrait){
   header{padding:20px}
   header span{display:none}
   .ai-note{top:max(72px,env(safe-area-inset-top));gap:7px}
@@ -298,7 +298,7 @@ html.shelf-closing .case-slot,html.shelf-closing .case{animation:none!important;
   .hub-btn{min-width:54px}
   .back-btn{bottom:max(24px,env(safe-area-inset-bottom));min-height:44px}
 }
-@media(max-width:760px) and (max-height:650px){
+@media(max-width:760px) and (orientation:portrait) and (max-height:650px){
   .ai-note{top:55px}.stage{top:140px;bottom:55px}
   .case-slot{width:min(45vw,27dvh)}
   .overlay{padding-top:62px;padding-bottom:70px}.open-case{gap:36px}.tray{width:min(65vw,39dvh)}
