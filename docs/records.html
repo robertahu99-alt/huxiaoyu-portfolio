@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8IAO · 唱片弹层预览</title>
+<style>
+:root{color-scheme:dark;--ink:#eee7d8;--muted:#9b9187;--line:#4a423a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(ellipse at 50% 42%,#241f1c 0%,#131010 55%,#0a0909 100%);
+  color:var(--ink);font-family:Georgia,"Songti SC",serif;overflow:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+::selection{background:#a84a32}
+
+/* ---------- 顶部标题 ---------- */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:5;
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:26px 34px;pointer-events:none;
+}
+header strong{font-weight:400;letter-spacing:.22em;font-size:20px}
+header span{font-size:12px;letter-spacing:.18em;color:var(--muted)}
+.ai-note{
+  position:fixed;top:66px;left:0;right:0;z-index:5;text-align:center;pointer-events:none;
+  font:12px/1.6 system-ui,sans-serif;letter-spacing:.28em;color:var(--muted);
+}
+.ai-note em{font-style:normal;color:#d8c9a8;border-bottom:1px solid #6b5c46;padding-bottom:2px}
+.hint{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
+  font:12px/1.6 system-ui,sans-serif;color:var(--muted);letter-spacing:.12em;z-index:5;
+}
+
+/* ---------- Wave 弧形唱片架 ---------- */
+.stage{
+  position:fixed;inset:0;display:grid;place-items:center;
+  perspective:1500px;perspective-origin:50% 42%;
+}
+.wave{
+  position:relative;width:min(980px,94vw);height:min(430px,60vh);
+  transform-style:preserve-3d;transform:rotateY(-9deg) rotateX(5deg);
+}
+.case{
+  position:absolute;top:50%;left:50%;width:min(280px,30vw);aspect-ratio:1;
+  transform-style:preserve-3d;
+  transition:transform .62s cubic-bezier(.19,.9,.28,1),filter .62s;
+  filter:drop-shadow(0 24px 30px rgba(0,0,0,.55));
+}
+.case:nth-child(1){transform:translate(-158%,-54%) rotateZ(-7deg) translateZ(-30px)}
+.case:nth-child(2){transform:translate(-50%,-42%) rotateZ(2deg)}
+.case:nth-child(3){transform:translate(58%,-58%) rotateZ(8deg) translateZ(-45px)}
+/* 透明 jewel case 盒体 */
+.jewel{
+  position:absolute;inset:0;border-radius:4px;
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 22%,rgba(255,255,255,.015) 45%,rgba(255,255,255,.10) 78%,rgba(255,255,255,.22) 100%);
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.10),
+    inset 0 0 26px rgba(255,255,255,.05);
+  backdrop-filter:blur(.5px);
+}
+.jewel::before{/* 盒体侧缘高光 */
+  content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(255,255,255,.35),transparent 3.5%),
+    linear-gradient(-90deg,rgba(255,255,255,.28),transparent 3%),
+    linear-gradient(180deg,rgba(255,255,255,.3),transparent 4%),
+    linear-gradient(0deg,rgba(255,255,255,.2),transparent 4%);
+}
+.jewel::after{/* 对角反光扫过 */
+  content:"";position:absolute;inset:-2%;border-radius:6px;pointer-events:none;
+  background:linear-gradient(125deg,transparent 30%,rgba(255,255,255,.16) 42%,transparent 55%);
+  mix-blend-mode:screen;
+}
+.spine{/* 盒脊 */
+  position:absolute;left:0;top:4%;bottom:4%;width:9%;
+  background:rgba(12,10,10,.5);
+  border-right:1px solid rgba(255,255,255,.22);
+  display:grid;place-items:center;
+}
+.spine i{
+  font-style:normal;writing-mode:vertical-rl;letter-spacing:.14em;
+  font-size:clamp(9px,1.1vw,12px);color:#e8ddca;text-shadow:0 1px 2px #000;
+  white-space:nowrap;overflow:hidden;
+}
+/* 盒内透过塑料看到的 CD 小碟 */
+.mini-disc{
+  position:absolute;right:6%;top:8%;width:78%;aspect-ratio:1;border-radius:50%;
+  box-shadow:0 0 0 1px rgba(255,255,255,.18),inset 0 0 18px rgba(0,0,0,.35);
+}
+.disc-face,.cd-art{
+  position:absolute;inset:0;border-radius:50%;overflow:hidden;
+}
+.cd-sheen{/* 透明 CD 塑料反光 */
+  position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:
+    conic-gradient(from 210deg at 50% 50%,
+      transparent 0deg,rgba(255,180,120,.10) 40deg,transparent 90deg,
+      rgba(140,200,255,.12) 150deg,transparent 200deg,
+      rgba(255,140,200,.10) 260deg,transparent 310deg),
+    radial-gradient(circle at 50% 50%,
+      transparent 17%,rgba(255,255,255,.05) 18%,transparent 21%,
+      transparent 55%,rgba(255,255,255,.09) 72%,rgba(255,255,255,.02) 78%,transparent 82%);
+  mix-blend-mode:screen;
+}
+.cd-grooves{
+  position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:repeating-radial-gradient(circle at 50% 50%,transparent 0 2px,rgba(255,255,255,.035) 2px 3px,transparent 3px 5px);
+}
+.hub-ring{
+  position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle,#060505 32%,rgba(255,255,255,.28) 36%,rgba(255,255,255,.08) 55%,rgba(0,0,0,.4) 78%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 0 2px rgba(0,0,0,.35);
+}
+.case-tag{
+  position:absolute;left:12%;bottom:-34px;font-size:13px;letter-spacing:.14em;color:var(--muted);
+  opacity:.75;transform:none;transition:.4s;
+}
+.case.is-active .case-tag{opacity:1;color:var(--ink)}
+
+
+.wait { --cover: url("assets/covers/waiting.jpg"); }
+.percent { --cover: url("assets/covers/one-percent.jpg"); }
+.release { --cover: url("assets/covers/let-go.jpg"); }
+.cd-art { background: #272022 var(--cover) center / cover no-repeat; }
+html.embedded header { display: none; }
+/* ---------- 打开的碟盒详情 ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+  background:rgba(8,7,7,0);backdrop-filter:blur(0px);
+  transition:background .5s,backdrop-filter .5s;pointer-events:none;
+}
+.overlay.on{background:rgba(8,7,7,.86);backdrop-filter:blur(10px);pointer-events:auto}
+.open-case{
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(14px,3vw,34px);
+  width:min(920px,94vw);
+  transform:translateY(26px) scale(.94);opacity:0;transition:.6s cubic-bezier(.19,.9,.28,1);
+}
+.overlay.on .open-case{transform:none;opacity:1}
+.lid{/* 左盖：黑色内盖 + 盒脊 */
+  position:relative;aspect-ratio:1;border-radius:3px;max-width:380px;justify-self:end;width:100%;
+  background:linear-gradient(150deg,#171413,#0c0a0a 70%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 30px 60px rgba(0,0,0,.6);
+  display:grid;place-items:center;
+}
+.lid .spine{width:8.5%;left:auto;right:0;border-right:0;border-left:1px solid rgba(255,255,255,.2)}
+.lid-title{font-size:clamp(20px,3vw,32px);letter-spacing:.1em;font-weight:400;text-align:center;padding:0 14%}
+.lid-sub{position:absolute;bottom:7%;left:0;right:0;text-align:center;font:11px/1.5 system-ui,sans-serif;letter-spacing:.3em;color:var(--muted)}
+.tray{/* 右盘：碟片缓慢旋转 */
+  position:relative;width:100%;max-width:430px;aspect-ratio:1;justify-self:start;
+  display:grid;place-items:center;
+}
+.big-disc{
+  position:absolute;inset:0;border-radius:50%;
+  animation:spin 12s linear infinite;animation-play-state:paused;
+  filter:drop-shadow(0 26px 46px rgba(0,0,0,.65));
+  box-shadow:0 0 0 1px rgba(255,255,255,.22);
+}
+.playing .big-disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.big-disc .cover-type{font-size:clamp(18px,2.6vw,32px)}
+.big-disc.release .cover-type{inset:16% auto auto 15%}
+.big-disc.percent .cover-type{inset:auto auto 14% 15%}
+.big-disc.wait .cover-type{inset:14% auto auto 14%}
+.hub-btn{/* 中心孔 = 播放/暂停 */
+  position:relative;z-index:3;width:21%;min-width:64px;aspect-ratio:1;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle,#0a0909 30%,#1b1715 62%,#2b2420 100%);
+  border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 2px rgba(0,0,0,.45),0 19px 16px rgba(0,0,0,.5);
+  font-size:clamp(18px,2.4vw,26px);color:#f7ead6;transition:transform .25s,box-shadow .25s;
+}
+.hub-btn:hover{transform:scale(1.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 2px rgba(0,0,0,.45),0 0 22px rgba(247,234,214,.28)}
+.nav{/* 左右切歌 */
+  position:absolute;top:50%;transform:translateY(-50%);z-index:4;
+  width:52px;height:52px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.3);color:var(--ink);
+  font-size:22px;display:grid;place-items:center;
+  background:rgba(20,17,16,.72);backdrop-filter:blur(4px);
+  transition:.3s;
+}
+.nav:hover{border-color:rgba(255,255,255,.7);background:rgba(60,50,44,.85)}
+#prevBtn{left:-6%}#nextBtn{right:-6%}
+.track-meta{
+  position:absolute;bottom:-52px;left:0;right:0;text-align:center;
+  font:12px/1.6 system-ui,sans-serif;letter-spacing:.24em;color:var(--muted);
+}
+.back-btn{
+  position:fixed;bottom:34px;left:50%;transform:translateX(-50%);z-index:25;
+  padding:9px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(24,21,19,.8);color:var(--ink);font-size:13px;letter-spacing:.12em;
+  opacity:0;pointer-events:none;transition:.4s;
+}
+.overlay.on ~ .back-btn,.overlay.on .back-btn{opacity:1;pointer-events:auto}
+.back-btn:hover{border-color:rgba(255,255,255,.65)}
+.status-msg{font:12px/1.5 system-ui,sans-serif;color:#d8a48f;margin-top:10px}
+
+@media(max-width:760px){
+  .wave{transform:rotateY(-6deg) scale(.62)}
+  .ai-note{top:56px;letter-spacing:.2em}
+  .open-case{grid-template-columns:1fr;justify-items:center;gap:26px}
+  .lid{max-width:300px;order:2;aspect-ratio:2/1}
+  .lid-title{font-size:18px}
+  .tray{max-width:min(78vw,340px)}
+  #prevBtn{left:-14%}#nextBtn{right:-14%}
+}
+@media(prefers-reduced-motion:reduce){
+  .case,.open-case,.overlay{transition:none}
+  .big-disc{animation:none}
+}
+
+.ai-note{top:64px;display:grid;gap:9px;letter-spacing:normal}
+.music-signature{font:10px/1.4 system-ui,sans-serif;letter-spacing:.3em;color:#aa9784}
+.ai-note strong{font:400 clamp(17px,2.2vw,25px)/1.5 Georgia,"Songti SC",serif;letter-spacing:.13em;color:#ecddc8}
+.music-credit{font:11px/1.5 system-ui,sans-serif;letter-spacing:.16em;color:#b7a493}
+.case-slot{position:absolute;top:50%;left:50%;width:min(280px,30vw);aspect-ratio:1;transform-style:preserve-3d}
+.case-slot:nth-child(1){transform:translate(-158%,-54%)}
+.case-slot:nth-child(2){transform:translate(-50%,-42%)}
+.case-slot:nth-child(3){transform:translate(58%,-58%)}
+.case-slot .case{inset:0;width:100%;transform:rotateZ(var(--rest-angle));transition:transform .5s cubic-bezier(.18,.85,.24,1.12),filter .5s}
+.case-slot:nth-child(1){--rest-angle:-7deg}
+.case-slot:nth-child(2){--rest-angle:2deg}
+.case-slot:nth-child(3){--rest-angle:8deg}
+.case-slot.is-active{z-index:10}
+.case-slot .case.is-active{transform:translateY(-58px) translateZ(185px) rotateX(-8deg) rotateZ(0deg);filter:drop-shadow(0 48px 28px #000a)}
+.case-slot .case>*{pointer-events:none}
+@media(max-width:600px){.case-slot .case.is-active{transform:translateY(-38px) translateZ(90px) rotateZ(0deg)}}
+@media(prefers-reduced-motion:reduce){.case-slot .case{transition:none}}
+
+/* Independent translation leaves the hover transform available for extraction. */
+.case-slot .case {
+  animation: record-idle-float var(--float-duration, 6s) ease-in-out var(--float-delay, 0s) infinite;
+}
+.case-slot:nth-child(1) { --float-duration: 6.4s; --float-delay: -1.2s; }
+.case-slot:nth-child(2) { --float-duration: 7.3s; --float-delay: -4.5s; }
+.case-slot:nth-child(3) { --float-duration: 5.8s; --float-delay: -2.8s; }
+.case-slot .case.is-active { animation-play-state: paused; }
+@keyframes record-idle-float {
+  0%, 100% { translate: 0 -17px; }
+  50% { translate: 0 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-slot .case { animation: none; }
+}
+
+html.embedded:not(.shelf-entering) .case-slot { visibility: hidden; }
+html.shelf-entering .case-slot {
+  animation: slide-record-in .88s cubic-bezier(.22, .75, .2, 1) both;
+  animation-delay: calc(var(--shelf-start, 0ms) + var(--arrival-delay));
+}
+html.shelf-entering.from-curtain { --shelf-start: 110ms; }
+.case-slot:nth-child(1) { --arrival-delay: 0ms; --entry-x: 88vw; --entry-y: -55vh; }
+.case-slot:nth-child(2) { --arrival-delay: 95ms; --entry-x: 66vw; --entry-y: -54vh; }
+.case-slot:nth-child(3) { --arrival-delay: 190ms; --entry-x: 44vw; --entry-y: -49vh; }
+@keyframes slide-record-in {
+  from { translate: var(--entry-x) var(--entry-y); rotate: y -24deg; }
+  to { translate: 0 0; rotate: y 0deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.shelf-entering .case-slot { animation: none; }
+}
+
+/* Mobile record rack: full-size vertical sleeves, touch extraction. */
+.hub-icon{display:block;width:22px;height:22px;position:relative;pointer-events:none}
+.hub-icon::before{content:"";position:absolute;left:6px;top:3px;border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.hub-btn.is-playing .hub-icon::before{left:4px;top:3px;width:5px;height:16px;border:0;background:currentColor;box-shadow:9px 0 currentColor}
+html.embedded:not(.record-open) body{touch-action:none;overscroll-behavior:none}
+html.shelf-closing body{opacity:0;transform:translate3d(0,-12vh,0);transition:opacity .2s,transform .2s;will-change:transform,opacity}
+html.shelf-closing .case-slot,html.shelf-closing .case{animation:none!important;transition:none!important}
+@media(max-width:760px){
+  header{padding:20px}
+  header span{display:none}
+  .ai-note{top:max(72px,env(safe-area-inset-top));gap:7px}
+  .stage{top:165px;bottom:70px;perspective:1200px;touch-action:none}
+  .wave{width:100%;height:100%;transform:none;perspective:1200px}
+  .case-slot{width:min(54vw,210px,30dvh);left:50%;top:50%;--entry-x:35vw;--entry-y:-30vh}
+  .case-slot:nth-child(1){transform:translate(-62%,-124%);--rest-angle:-8deg}
+  .case-slot:nth-child(2){transform:translate(-40%,-44%);--rest-angle:5deg}
+  .case-slot:nth-child(3){transform:translate(-60%,36%);--rest-angle:-5deg}
+  .case-slot .case{animation:none;filter:none;transition:transform .18s ease-out;box-shadow:0 12px 24px #0006}
+  .case-slot .case.is-active{transform:translateX(20px) translateY(-8px) translateZ(65px) rotateZ(0);filter:none}
+  .case-tag{bottom:-25px;font-size:12px}
+  .spine i{font-size:11px}
+  .hint{bottom:max(23px,env(safe-area-inset-bottom));width:100%;padding:0 20px;text-align:center;font-size:11px;letter-spacing:.06em}
+  .overlay{padding:75px 24px 85px;overflow-y:auto;overscroll-behavior:contain}
+  .open-case{width:100%;max-width:390px;min-width:0;gap:46px;grid-template-columns:minmax(0,1fr)}
+  .tray{width:min(100%,340px,43dvh);max-width:100%;justify-self:center;margin:0 0 14px}
+  .lid{width:min(100%,300px);max-width:100%;justify-self:center;aspect-ratio:2.3/1}
+  .lid-title{font-size:20px}
+  .lid-sub{font-size:10px;bottom:9%}
+  .track-meta{bottom:-33px;font-size:11px;letter-spacing:.12em}
+  .nav{width:44px;height:44px;font-size:24px}
+  #prevBtn{left:-12px}#nextBtn{right:-12px}
+  .hub-btn{min-width:54px}
+  .back-btn{bottom:max(24px,env(safe-area-inset-bottom));min-height:44px}
+}
+@media(max-width:760px) and (max-height:650px){
+  .ai-note{top:55px}.stage{top:140px;bottom:55px}
+  .case-slot{width:min(45vw,27dvh)}
+  .overlay{padding-top:62px;padding-bottom:70px}.open-case{gap:36px}.tray{width:min(65vw,39dvh)}
+}
+@media(prefers-reduced-motion:reduce){html.shelf-closing body{transition:none}}
+
+@media(pointer:fine){html.embedded.record-pointer-ready,html.embedded.record-pointer-ready *{cursor:none!important}}
+</style>
+</head>
+<body>
+<header><strong>8IAO</strong><span>唱片弹层预览 · WAVE</span></header>
+<div class="ai-note"><span class="music-signature">8IAO · ORIGINAL MUSIC</span><strong>以旋律，写下我的故事</strong><span class="music-credit">胡筱玙 · AI 原创音乐作品</span></div>
+
+<div class="stage">
+  <div class="wave" aria-label="唱片架：三首作品">
+    <div class="case-slot"><button type="button" class="case wait" data-track="0" aria-label="打开《等你》">
+      <span class="jewel"></span>
+      <span class="spine"><i>等你 · 8IAO</i></span>
+      <span class="mini-disc"><span class="disc-face cd-art"></span><span class="cd-grooves"></span><span class="cd-sheen"></span><span class="hub-ring"></span></span>
+      <span class="case-tag">等你</span>
+    </button></div>
+    <div class="case-slot"><button type="button" class="case release" data-track="1" aria-label="打开《I let it go》">
+      <span class="jewel"></span>
+      <span class="spine"><i>I let it go · 8IAO</i></span>
+      <span class="mini-disc"><span class="disc-face cd-art"></span><span class="cd-grooves"></span><span class="cd-sheen"></span><span class="hub-ring"></span></span>
+      <span class="case-tag">I let it go</span>
+    </button></div>
+    <div class="case-slot"><button type="button" class="case percent" data-track="2" aria-label="打开《1%》">
+      <span class="jewel"></span>
+      <span class="spine"><i>1% · 8IAO</i></span>
+      <span class="mini-disc"><span class="disc-face cd-art"></span><span class="cd-grooves"></span><span class="cd-sheen"></span><span class="hub-ring"></span></span>
+      <span class="case-tag">1%</span>
+    </button></div>
+  </div>
+</div>
+<p class="hint">鼠标划过抽出碟盒 · 点击打开唱片</p>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="open-case">
+    <div class="lid">
+      <h2 class="lid-title" id="lidTitle"></h2>
+      <span class="lid-sub">8IAO · 作品试听</span>
+      <span class="spine"><i id="lidSpine"></i></span>
+    </div>
+    <div class="tray" id="tray">
+      <div class="big-disc" id="bigDisc"></div>
+      <button type="button" class="hub-btn" id="hubBtn" aria-label="播放"><span class="hub-icon" aria-hidden="true"></span></button>
+      <button type="button" class="nav" id="prevBtn" aria-label="上一首">‹</button>
+      <button type="button" class="nav" id="nextBtn" aria-label="下一首">›</button>
+      <div class="track-meta" id="trackMeta"></div>
+    </div>
+  </div>
+  <button type="button" class="back-btn" id="backBtn">← Back</button>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+if (new URLSearchParams(location.search).has('embedded')) {
+  document.documentElement.classList.add('embedded');
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || event.data?.type !== 'enter-record-shelf') return;
+    document.documentElement.classList.toggle('from-curtain', event.data.fromCurtain === true);
+    document.documentElement.classList.add('shelf-entering');
+  });
+}
+let recordPointerPressed=false;
+function relayRecordPointer(event){
+  if(window.parent===window || event.pointerType==='touch' || !matchMedia('(pointer:fine)').matches) return;
+  document.documentElement.classList.add('record-pointer-ready');
+  window.parent.postMessage({type:'record-pointer',x:event.clientX,y:event.clientY,
+    width:innerWidth,height:innerHeight,pressed:recordPointerPressed},'*');
+}
+window.addEventListener('pointermove',relayRecordPointer);
+window.addEventListener('pointerdown',event=>{recordPointerPressed=true;relayRecordPointer(event)});
+window.addEventListener('pointerup',event=>{recordPointerPressed=false;relayRecordPointer(event)});
+window.addEventListener('pointercancel',event=>{recordPointerPressed=false;relayRecordPointer(event)});
+const playlist = [
+  {title:'等你', file:'waiting.m4a', cls:'wait', art:'<span class="disc-face cd-art"></span>'},
+  {title:'I let it go', file:'let-go.m4a', cls:'release', art:'<span class="disc-face cd-art"></span>'},
+  {title:'1%', file:'one-percent.m4a', cls:'percent', art:'<span class="disc-face cd-art"></span>'}
+];
+const overlay = document.getElementById('overlay');
+const audio = document.getElementById('audio');
+const tray = document.getElementById('tray');
+const bigDisc = document.getElementById('bigDisc');
+const hubBtn = document.getElementById('hubBtn');
+const lidTitle = document.getElementById('lidTitle');
+const lidSpine = document.getElementById('lidSpine');
+const trackMeta = document.getElementById('trackMeta');
+let current = 0, isOpen = false;
+
+function renderDisc(){
+  const t = playlist[current];
+  bigDisc.className = 'big-disc ' + t.cls;
+  bigDisc.innerHTML = t.art + '<span class="cd-grooves"></span><span class="cd-sheen"></span><span class="hub-ring"></span>';
+  lidTitle.textContent = t.title;
+  lidSpine.textContent = t.title + ' · 8IAO';
+  trackMeta.textContent = (current + 1) + ' / ' + playlist.length + ' — ' + t.title;
+}
+function syncHub(){
+  const active = !audio.paused && !audio.ended && !audio.error;
+  tray.classList.toggle('playing', active);
+  hubBtn.classList.toggle('is-playing', active);
+  hubBtn.setAttribute('aria-label', active ? '暂停' : '播放');
+}
+function play(){
+  audio.play().catch(err => {
+    if (err.name !== 'AbortError' && err.name !== 'NotAllowedError') {
+      trackMeta.textContent = '音频暂时无法播放';
+    }
+    syncHub();
+  });
+}
+function select(i, autoplay = true){
+  current = (i + playlist.length) % playlist.length;
+  renderDisc();
+  audio.src = 'assets/audio/' + playlist[current].file;
+  if (autoplay) play(); else syncHub();
+}
+function openCase(i){
+  activateSlot(null);
+  select(i);
+  isOpen = true;
+  document.documentElement.classList.add('record-open');
+  overlay.classList.add('on');
+  overlay.setAttribute('aria-hidden', 'false');
+}
+function closeCase(){
+  isOpen = false;
+  document.documentElement.classList.remove('record-open');
+  overlay.classList.remove('on');
+  overlay.setAttribute('aria-hidden', 'true');
+  audio.pause();
+  syncHub();
+}
+document.querySelectorAll('.case').forEach(btn => {
+  btn.addEventListener('click', event => {
+    if (performance.now() < suppressClickUntil) { event.preventDefault(); return; }
+    openCase(Number(btn.dataset.track));
+  });
+});
+hubBtn.addEventListener('click', () => audio.paused ? play() : audio.pause());
+document.getElementById('prevBtn').addEventListener('click', () => select(current - 1));
+document.getElementById('nextBtn').addEventListener('click', () => select(current + 1));
+document.getElementById('backBtn').addEventListener('click', closeCase);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeCase(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (isOpen) closeCase();
+    else if (window.parent !== window) window.parent.postMessage('close-record-shelf', '*');
+    return;
+  }
+  if (!isOpen) return;
+  if (e.key === 'ArrowLeft') select(current - 1);
+  if (e.key === 'ArrowRight') select(current + 1);
+  if (e.key === ' ') { e.preventDefault(); audio.paused ? play() : audio.pause(); }
+});
+['playing','pause','ended','emptied','error'].forEach(ev => audio.addEventListener(ev, syncHub));
+const slots = [...document.querySelectorAll('.case-slot')];
+function activateSlot(slot) {
+  if (activateSlot.current === slot) return;
+  activateSlot.current = slot;
+  for (const item of slots) {
+    const active = item === slot;
+    item.classList.toggle('is-active', active);
+    item.querySelector('.case').classList.toggle('is-active', active);
+  }
+}
+for (const slot of slots) {
+  slot.addEventListener('pointerenter', () => { if (!isOpen) activateSlot(slot); });
+  slot.addEventListener('focusin', () => activateSlot(slot));
+  slot.addEventListener('focusout', () => activateSlot(null));
+}
+document.querySelector('.wave').addEventListener('pointerleave', () => activateSlot(null));
+
+// Track the sleeve beneath the finger even when native pointer capture is active.
+const mobileRack = matchMedia('(max-width:760px)');
+const hint = document.querySelector('.hint');
+function updateRackHint(){hint.textContent = mobileRack.matches ? '滑过抽出碟盒 · 轻点试听 · 向上滑收起' : '鼠标划过抽出碟盒 · 点击试听 · 向上滚动收起';}
+updateRackHint();mobileRack.addEventListener('change',updateRackHint);
+let closingShelf = false;
+function dismissShelf(){
+  if(closingShelf || window.parent === window) return;
+  closingShelf=true;
+  document.documentElement.classList.add('shelf-closing');
+  setTimeout(()=>window.parent.postMessage('close-record-shelf','*'),210);
+}
+let upwardWheel=0, lastWheelAt=0;
+document.addEventListener('wheel', event=>{
+  if(closingShelf){event.preventDefault();return;}
+  if(isOpen || mobileRack.matches) return;
+  const now=performance.now();
+  if(now-lastWheelAt>220) upwardWheel=0;
+  lastWheelAt=now;
+  // A finger swipe upward on a trackpad scrolls content downward (positive deltaY).
+  const dy=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
+  if(dy<=0 || Math.abs(event.deltaX)>Math.abs(event.deltaY)){upwardWheel=0;return;}
+  event.preventDefault();
+  upwardWheel+=dy;
+  if(upwardWheel>=90) dismissShelf();
+},{passive:false});
+let gesture = null, suppressClickUntil = 0;
+function touchSlot(x,y){
+  const hit = document.elementFromPoint(x,y);
+  activateSlot(hit?.closest('.case-slot') || null);
+}
+document.addEventListener('pointerdown', e => {
+  if(e.pointerType !== 'touch' || !mobileRack.matches || isOpen || closingShelf) return;
+  gesture = {id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  touchSlot(e.clientX,e.clientY);
+}, {passive:true});
+document.addEventListener('pointermove', e => {
+  if(!gesture || e.pointerId !== gesture.id || closingShelf) return;
+  const dx=e.clientX-gesture.x, up=gesture.y-e.clientY;
+  if(Math.hypot(dx,up)>12) gesture.moved=true;
+  if(up>55 && up>Math.abs(dx)*1.3){
+    suppressClickUntil=performance.now()+600;
+    gesture=null;
+    dismissShelf();
+    return;
+  }
+  // Vertical swipes dismiss the rack without repeatedly animating sleeves.
+  if(Math.abs(dx)>Math.abs(up)) touchSlot(e.clientX,e.clientY);
+}, {passive:true});
+function finishRackGesture(e){
+  if(!gesture || e.pointerId !== gesture.id) return;
+  const g=gesture;gesture=null;
+  if(g.moved) suppressClickUntil=performance.now()+450;
+  const upward=g.y-e.clientY;
+  if(e.type !== 'pointercancel' && upward>85 && upward>Math.abs(e.clientX-g.x)*1.3){
+    dismissShelf();
+  } else if(g.moved) setTimeout(()=>{if(!isOpen)activateSlot(null);},350);
+}
+document.addEventListener('pointerup',finishRackGesture,{passive:true});
+document.addEventListener('pointercancel',finishRackGesture,{passive:true});
+
+const m = location.hash.match(/^#open-(\d)$/); if (m) { openCase(Number(m[1])); audio.pause(); syncHub(); }
+</script>
+</body>
+</html>
