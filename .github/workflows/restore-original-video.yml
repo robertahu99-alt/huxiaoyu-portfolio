@@ -1,0 +1,43 @@
+name: Restore original video without re-encoding
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.restore/parts.json']
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and verify the original video
+        shell: bash
+        run: |
+          if [ ! -f .restore/parts.json ]; then exit 0; fi
+          python3 - <<'PY'
+          import hashlib,json,pathlib,shutil
+          root=pathlib.Path('.restore')
+          manifest=json.loads((root/'parts.json').read_text())
+          target=pathlib.Path(manifest['target'])
+          target.parent.mkdir(parents=True,exist_ok=True)
+          temporary=target.with_suffix('.restore-tmp')
+          digest=hashlib.sha256()
+          with temporary.open('wb') as output:
+              for part in manifest['parts']:
+                  with (root/part['path']).open('rb') as source:
+                      while block:=source.read(1024*1024):
+                          output.write(block)
+                          digest.update(block)
+          assert temporary.stat().st_size==manifest['size']
+          assert digest.hexdigest()==manifest['sha256'], 'Original video checksum mismatch'
+          temporary.replace(target)
+          shutil.rmtree(root)
+          print('Original video restored byte-for-byte; no re-encoding')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs .restore
+          git commit -m "Restore original film 06 byte-for-byte"
+          git push origin HEAD:main
