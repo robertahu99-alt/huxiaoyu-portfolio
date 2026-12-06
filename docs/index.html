@@ -2796,7 +2796,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
       </div>
       <form method="dialog"><button type="submit" class="drawer-close" autofocus>关闭 [ESC]</button></form>
     </header>
-    <video id="demoVideo" controls playsinline preload="metadata"></video>
+    <video id="demoVideo" controls playsinline preload="metadata" controlslist="nodownload" draggable="false" oncontextmenu="return false"></video>
     <p id="filmPlaybackError" role="status" hidden>无法播放该视频，请检查视频素材文件夹。</p>
   </dialog>
 
