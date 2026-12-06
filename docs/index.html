@@ -2143,10 +2143,57 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
 </style>
 </head>
 <body class="curtain-active">
+<script>
+(() => {
+  const attempts = new WeakMap();
+  const pending = new WeakSet();
+  const originals = new WeakMap();
+  function retry(img, manual = false) {
+    if (pending.has(img)) return;
+    const count = manual ? 0 : (attempts.get(img) || 0);
+    if (count >= 3) return;
+    const source = originals.get(img) || img.getAttribute('src');
+    if (!source) return;
+    originals.set(img, source);
+    attempts.set(img, count + 1);
+    pending.add(img);
+    setTimeout(() => {
+      pending.delete(img);
+      if (!img.isConnected || (img.complete && img.naturalWidth > 0)) return;
+      const url = new URL(source, location.href);
+      url.searchParams.set('image_retry', String(count + 1) + '-' + Date.now());
+      img.src = url.href;
+    }, manual ? 0 : [1200, 3500, 8000][count]);
+  }
+  document.addEventListener('error', event => {
+    if (event.target instanceof HTMLImageElement) retry(event.target);
+  }, true);
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.createElement('button');
+    button.textContent = '部分图片未加载，点击重试';
+    button.style.cssText = 'position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:9999;padding:10px 16px;border:1px solid #aaa;border-radius:24px;background:#f5f1e8;color:#25211d;font-size:13px;max-width:90vw';
+    button.hidden = true;
+    document.body.append(button);
+    function check() {
+      const failed = [...document.images].filter(img => img.getAttribute('src') && img.complete && !img.naturalWidth && img.getClientRects().length);
+      button.hidden = !failed.length;
+      return failed;
+    }
+    button.addEventListener('click', () => { check().forEach(img => retry(img, true)); button.hidden = true; });
+    document.addEventListener('load', check, true);
+    document.addEventListener('error', () => setTimeout(check, 0), true);
+    window.addEventListener('online', () => check().forEach(img => retry(img, true)));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check().forEach(img => retry(img, true)); });
+    check();
+  });
+})();
+</script>
+
   <audio id="backgroundMusic" src="assets/audio/5th.m4a" preload="none" loop hidden></audio>
   <script>document.getElementById('backgroundMusic').volume = matchMedia('(pointer:coarse)').matches ? .12 : .30;</script>
 
   <dialog id="recordDialog" class="record-dialog" aria-label="原创音乐唱片架">
+    <p id="recordLoading" role="status" style="position:absolute;top:22%;left:0;right:0;text-align:center;color:#d8c7aa;pointer-events:none">正在打开唱片架…</p>
     <iframe id="recordFrame" title="原创音乐唱片架"></iframe>
     <form method="dialog"><button class="top-pill-btn" autofocus>关闭唱片架</button></form>
   </dialog>
@@ -3494,7 +3541,7 @@ document.querySelectorAll('.fashion-back').forEach(button => {
 
   function loadRecordShelf() {
     recordFrameReady = false;
-    recordFrame.src = recordShelfLink.getAttribute('href') + '?embedded&v=2';
+    recordFrame.src = recordShelfLink.getAttribute('href') + '?embedded&v=3';
   }
 
   function startRecordEntrance() {
@@ -3505,6 +3552,13 @@ document.querySelectorAll('.fashion-back').forEach(button => {
       }, '*');
     }
   }
+
+  window.addEventListener('message', event => {
+    if (event.source !== recordFrame.contentWindow || event.origin !== location.origin || event.data?.type !== 'record-shelf-ready') return;
+    recordFrameReady = true;
+    document.getElementById('recordLoading').hidden = true;
+    startRecordEntrance();
+  });
 
   recordFrame.addEventListener('load', () => {
     if (!recordFrame.getAttribute('src')) return;
@@ -3519,6 +3573,7 @@ document.querySelectorAll('.fashion-back').forEach(button => {
     recordDialog.classList.toggle('from-curtain', fromCurtain);
     rackPreviousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.getElementById('recordLoading').hidden = recordFrameReady;
     recordDialog.showModal();
     startRecordEntrance();
   }

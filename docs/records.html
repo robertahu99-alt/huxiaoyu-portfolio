@@ -537,6 +537,7 @@ document.addEventListener('pointerup',finishRackGesture,{passive:true});
 document.addEventListener('pointercancel',finishRackGesture,{passive:true});
 
 const m = location.hash.match(/^#open-(\d)$/); if (m) { openCase(Number(m[1])); audio.pause(); syncHub(); }
+if (window.parent !== window) window.parent.postMessage({type:'record-shelf-ready'}, location.origin);
 </script>
 </body>
 </html>
