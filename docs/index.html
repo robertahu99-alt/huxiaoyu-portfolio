@@ -2788,7 +2788,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
   <!-- =====================================================
        作品看展详情抽屉（含金属标尺前后对比）
        ===================================================== -->
-  <dialog class="film-player" id="filmPlayer" aria-labelledby="filmPlayerTitle" aria-describedby="filmPlayerDisclaimer">
+  <dialog class="film-player" id="filmPlayer" aria-labelledby="filmPlayerTitle" aria-describedby="filmPlayerDisclaimer filmRightsNotice">
     <header>
       <div>
         <h2 id="filmPlayerTitle"></h2>
@@ -2797,6 +2797,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
       <form method="dialog"><button type="submit" class="drawer-close" autofocus>关闭 [ESC]</button></form>
     </header>
     <video id="demoVideo" controls playsinline preload="metadata" controlslist="nodownload" draggable="false" oncontextmenu="return false"></video>
+    <p id="filmRightsNotice">作品仅供在线观看，请勿下载或转载。</p>
     <p id="filmPlaybackError" role="status" hidden>无法播放该视频，请检查视频素材文件夹。</p>
   </dialog>
 
@@ -4103,7 +4104,7 @@ document.querySelectorAll('.fashion-back').forEach(button => {
     else filmPlayer.removeAttribute('aria-describedby');
     filmPlaybackError.hidden = true;
     demoVideo.poster = poster;
-    demoVideo.src = src;
+    demoVideo.src = src + (src.includes('?') ? '&' : '?') + 'v=original-full-20261206';
     filmPlayer.showModal();
     pauseMusicForFilm();
     demoVideo.play().catch(() => {});
