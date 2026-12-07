@@ -42,7 +42,26 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
 .desk-touch-water { position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2000; }
 @media(pointer:coarse){ body .archive-desk,body .archive-desk .desk-card { touch-action:pan-y; } }
 </style>
-                        </head>
+                        <style>
+/* Navigation preview: self-contained, no production deployment. */
+.dock-shell { --nav-fill:#24221f;--nav-ink:#f2eee5;--nav-selected:#eee9df;--nav-selected-ink:#24221f;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:500;max-width:calc(100vw - 24px);border-radius:999px;box-shadow:0 5px 20px #0002; }
+.dock-shell.is-cinema { --nav-fill:#eee9df;--nav-ink:#292621;--nav-selected:#24221f;--nav-selected-ink:#f2eee5; }
+.dock-shell .dock { position:static;transform:none;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--nav-fill);border-color:#9e968566;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;transition:background .3s,border-color .3s; }
+.dock-shell .dock::-webkit-scrollbar { display:none; }
+.dock-shell .dock-btn { color:var(--nav-ink);flex-shrink:0;min-height:40px; }
+.dock-shell .dock-btn:hover { color:var(--nav-ink); }
+.dock-shell .dock-btn.is-current { background:var(--nav-selected);color:var(--nav-selected-ink); }
+.dock-shell.has-more .dock { padding-right:35px; }
+.dock-more { position:absolute;right:1px;top:1px;bottom:1px;width:32px;border:0;border-radius:0 999px 999px 0;background:var(--nav-fill);color:var(--nav-ink);font-size:25px;line-height:1;cursor:pointer;transition:background .3s; }
+.dock-more[hidden],.back-to-top[hidden] { display:none; }
+.back-to-top { position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(var(--navigation-height,56px) + 28px + env(safe-area-inset-bottom,0px));z-index:501;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:999px;border:1px solid #77706499;background:#eee9df;color:#24221f;box-shadow:0 3px 12px #0002;touch-action:manipulation;cursor:pointer; }
+.back-to-top svg { width:20px;height:20px;pointer-events:none; }
+.back-to-top:active { transform:translateY(-2px); }
+.back-to-top:focus-visible,.dock-more:focus-visible { outline:2px solid #a16645;outline-offset:3px; }
+body.curtain-active .dock-shell,body.curtain-active .back-to-top { visibility:hidden; }
+@media (prefers-reduced-motion:reduce) { .dock-shell .dock,.dock-more { transition:none; } }
+</style>
+</head>
                         <body>
                             <!DOCTYPE html>
 <html lang="zh-CN">
@@ -2141,8 +2160,28 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
  .dock{bottom:10px}
 }
 </style>
+<style>
+/* Navigation preview: self-contained, no production deployment. */
+.dock-shell { --nav-fill:#24221f;--nav-ink:#f2eee5;--nav-selected:#eee9df;--nav-selected-ink:#24221f;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:500;max-width:calc(100vw - 24px);border-radius:999px;box-shadow:0 5px 20px #0002; }
+.dock-shell.is-cinema { --nav-fill:#eee9df;--nav-ink:#292621;--nav-selected:#24221f;--nav-selected-ink:#f2eee5; }
+.dock-shell .dock { position:static;transform:none;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--nav-fill);border-color:#9e968566;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;transition:background .3s,border-color .3s; }
+.dock-shell .dock::-webkit-scrollbar { display:none; }
+.dock-shell .dock-btn { color:var(--nav-ink);flex-shrink:0;min-height:40px; }
+.dock-shell .dock-btn:hover { color:var(--nav-ink); }
+.dock-shell .dock-btn.is-current { background:var(--nav-selected);color:var(--nav-selected-ink); }
+.dock-shell.has-more .dock { padding-right:35px; }
+.dock-more { position:absolute;right:1px;top:1px;bottom:1px;width:32px;border:0;border-radius:0 999px 999px 0;background:var(--nav-fill);color:var(--nav-ink);font-size:25px;line-height:1;cursor:pointer;transition:background .3s; }
+.dock-more[hidden],.back-to-top[hidden] { display:none; }
+.back-to-top { position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(var(--navigation-height,56px) + 28px + env(safe-area-inset-bottom,0px));z-index:501;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:999px;border:1px solid #77706499;background:#eee9df;color:#24221f;box-shadow:0 3px 12px #0002;touch-action:manipulation;cursor:pointer; }
+.back-to-top svg { width:20px;height:20px;pointer-events:none; }
+.back-to-top:active { transform:translateY(-2px); }
+.back-to-top:focus-visible,.dock-more:focus-visible { outline:2px solid #a16645;outline-offset:3px; }
+body.curtain-active .dock-shell,body.curtain-active .back-to-top { visibility:hidden; }
+@media (prefers-reduced-motion:reduce) { .dock-shell .dock,.dock-more { transition:none; } }
+</style>
 </head>
 <body class="curtain-active">
+
 <script>
 (() => {
   const attempts = new WeakMap();
@@ -2265,14 +2304,15 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
   </header>
 
   <!-- 底部悬浮导航胶囊 -->
-  <nav class="dock" aria-label="作品集章节导航">
+  <div class="dock-shell" id="dockShell"><nav class="dock" aria-label="作品集章节导航">
     <button type="button" class="dock-btn is-current" data-target="#cover" data-cursor="跳转">首页档案</button>
     <button type="button" class="dock-btn" data-target="#fashion" data-cursor="跳转">时尚视觉</button>
     <button type="button" class="dock-btn" data-target="#screening" data-cursor="跳转">影像暗房</button>
     <button type="button" class="dock-btn" data-target="#production" data-cursor="跳转">资产</button>
     <button type="button" class="dock-btn" data-target="#table" data-cursor="跳转">样片工作台</button>
     <button type="button" class="dock-btn" data-target="#atelier" data-cursor="跳转">联系合作</button>
-  </nav>
+  </nav><button type="button" class="dock-more" id="dockMore" aria-label="向右查看更多目录" hidden>›</button></div>
+  <button type="button" class="back-to-top" id="backToTop" aria-label="回到顶部" title="回到顶部" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
 
   <!-- =====================================================
        ACT 01: 首页第一屏（胡筱玙个人基础档案 + 3:4 视觉主角）
@@ -2458,7 +2498,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
 
       <div class="reel-viewport" id="reelViewport">
         <div class="reel-track" id="reelTrack">
-          <article class="film-card is-focused" data-work-id="film-02" data-video="assets/视频素材/2.mp4" data-film-index="0">
+          <article class="film-card is-focused" data-work-id="film-02" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/2.mp4" data-film-index="0">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="观看" aria-label="纪录片，展示片段仅为 demo">
               <img data-scene="cinema-solstice" src="assets/视频素材/2.jpg" alt="">
@@ -2472,7 +2512,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             </div>
           </article>
 
-          <article class="film-card" data-work-id="film-04" data-video="assets/视频素材/4.mp4" data-film-index="1">
+          <article class="film-card" data-work-id="film-04" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/4.mp4" data-film-index="1">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="商业广告，展示片段仅为 demo">
               <img data-scene="cinema-reel-four" src="assets/视频素材/4.jpg" alt="">
@@ -2486,7 +2526,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             </div>
           </article>
 
-          <article class="film-card" data-work-id="film-03" data-video="assets/视频素材/3.mp4" data-film-index="2">
+          <article class="film-card" data-work-id="film-03" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/3.mp4" data-film-index="2">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="政府宣传片，展示片段仅为 demo">
               <img data-scene="cinema-mercury" src="assets/视频素材/3.jpg" alt="">
@@ -2500,7 +2540,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             </div>
           </article>
 
-          <article class="film-card" data-work-id="film-06" data-video="assets/视频素材/6.mp4" data-film-index="3">
+          <article class="film-card" data-work-id="film-06" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/6.mp4" data-film-index="3">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="企业宣传片，展示片段仅为 demo">
               <img data-scene="cinema-reel-06" src="assets/视频素材/6.jpg" alt="">
@@ -2514,7 +2554,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             </div>
           </article>
 
-          <article class="film-card" data-work-id="film-05" data-video="assets/视频素材/5.mp4" data-film-index="4">
+          <article class="film-card" data-work-id="film-05" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/5.mp4" data-film-index="4">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="粘土动画片，展示片段仅为 demo">
               <img data-scene="cinema-reel-05" src="assets/视频素材/5.jpg" alt="">
@@ -2528,7 +2568,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             </div>
           </article>
 
-          <article class="film-card" data-original data-work-id="film-10" data-video="assets/film-10/10.mp4" data-film-index="5">
+          <article class="film-card" data-original data-work-id="film-10" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/10.mp4" data-film-index="5">
             <div class="video-motion-wrap" data-parallax="0.045">
               <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="AI女频真人剧">
                 <img data-scene="cinema-reel-10" src="assets/film-10/10.jpg" alt="AI女频真人剧视频封面">
@@ -2538,7 +2578,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             <div class="film-meta"><h3 class="film-title">AI女频真人剧</h3><span class="film-specs">00:49 · 16:9</span></div>
           </article>
 
-          <article class="film-card" data-work-id="film-01" data-video="assets/视频素材/1.mp4" data-film-index="6">
+          <article class="film-card" data-work-id="film-01" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/1.mp4" data-film-index="6">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="AI男频漫剧，展示片段仅为 demo">
               <img data-scene="cinema-monolith" src="assets/视频素材/1.jpg" alt="">
@@ -2552,7 +2592,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             </div>
           </article>
 
-          <article class="film-card" data-work-id="film-07" data-video="assets/视频素材/7.mp4" data-film-index="7">
+          <article class="film-card" data-work-id="film-07" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/7.mp4" data-film-index="7">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="AI志怪漫剧，展示片段仅为 demo">
               <img data-scene="cinema-reel-07" src="assets/视频素材/7.jpg" alt="">
@@ -2566,7 +2606,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             </div>
           </article>
 
-          <article class="film-card" data-original data-work-id="film-09" data-video="assets/视频素材/9.mp4" data-film-index="8">
+          <article class="film-card" data-original data-work-id="film-09" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/9.mp4" data-film-index="8">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="AI口播">
               <img data-scene="cinema-reel-09" src="assets/视频素材/9.jpg" alt="">
@@ -2579,7 +2619,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
             </div>
           </article>
 
-          <article class="film-card film-card-portrait" data-work-id="film-08" data-video="assets/视频素材/8.mp4" data-film-index="9">
+          <article class="film-card film-card-portrait" data-work-id="film-08" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/8.mp4" data-film-index="9">
             <div class="video-motion-wrap" data-parallax="0.045">
 <button type="button" class="art-frame video-motion film-screen film-preview" data-tilt data-cursor="切换" aria-label="AI古装真人剧，展示片段仅为 demo">
               <img data-scene="cinema-reel-08" src="assets/视频素材/8.jpg" alt="">
@@ -2620,7 +2660,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
         <ul>
           <li>
             <div class="video-motion-wrap" data-parallax="0.045">
-<button type="button" class="art-frame video-motion screen short-preview" data-video="assets/视频素材/短视频/vertical-01.mp4" data-title="竖屏 01 · 舞蹈变装" data-tilt data-cursor="观看" aria-label="播放竖屏 01 · 舞蹈变装">
+<button type="button" class="art-frame video-motion screen short-preview" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/%E7%9F%AD%E8%A7%86%E9%A2%91/vertical-01.mp4" data-title="竖屏 01 · 舞蹈变装" data-tilt data-cursor="观看" aria-label="播放竖屏 01 · 舞蹈变装">
               <img src="assets/视频素材/短视频/vertical-01.jpg" alt="" loading="lazy">
               <span class="film-play" aria-hidden="true">▶</span>
             <span class="art-sheen" aria-hidden="true"></span>
@@ -2630,7 +2670,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
           </li>
           <li>
             <div class="video-motion-wrap" data-parallax="0.045">
-<button type="button" class="art-frame video-motion screen short-preview" data-video="assets/视频素材/短视频/vertical-02.mp4" data-title="竖屏 02 · 翻跳" data-tilt data-cursor="观看" aria-label="播放竖屏 02 · 翻跳">
+<button type="button" class="art-frame video-motion screen short-preview" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/%E7%9F%AD%E8%A7%86%E9%A2%91/vertical-02.mp4" data-title="竖屏 02 · 翻跳" data-tilt data-cursor="观看" aria-label="播放竖屏 02 · 翻跳">
               <img src="assets/视频素材/短视频/vertical-02.jpg" alt="" loading="lazy">
               <span class="film-play" aria-hidden="true">▶</span>
             <span class="art-sheen" aria-hidden="true"></span>
@@ -2645,7 +2685,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
         <ul>
           <li>
             <div class="video-motion-wrap" data-parallax="0.045">
-<button type="button" class="art-frame video-motion screen short-preview" data-video="assets/视频素材/短视频/horizontal-01.mp4" data-title="横屏 01 · 剧情" data-tilt data-cursor="观看" aria-label="播放横屏 01 · 剧情">
+<button type="button" class="art-frame video-motion screen short-preview" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/%E7%9F%AD%E8%A7%86%E9%A2%91/horizontal-01.mp4" data-title="横屏 01 · 剧情" data-tilt data-cursor="观看" aria-label="播放横屏 01 · 剧情">
               <img src="assets/视频素材/短视频/horizontal-01.jpg" alt="" loading="lazy">
               <span class="film-play" aria-hidden="true">▶</span>
             <span class="art-sheen" aria-hidden="true"></span>
@@ -2655,7 +2695,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
           </li>
           <li>
             <div class="video-motion-wrap" data-parallax="0.045">
-<button type="button" class="art-frame video-motion screen short-preview" data-video="assets/视频素材/短视频/horizontal-02.mp4" data-title="横屏 02 · 翻跳" data-tilt data-cursor="观看" aria-label="播放横屏 02 · 翻跳">
+<button type="button" class="art-frame video-motion screen short-preview" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/%E7%9F%AD%E8%A7%86%E9%A2%91/horizontal-02.mp4" data-title="横屏 02 · 翻跳" data-tilt data-cursor="观看" aria-label="播放横屏 02 · 翻跳">
               <img src="assets/视频素材/短视频/horizontal-02.jpg" alt="" loading="lazy">
               <span class="film-play" aria-hidden="true">▶</span>
             <span class="art-sheen" aria-hidden="true"></span>
@@ -2665,7 +2705,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
           </li>
           <li>
             <div class="video-motion-wrap" data-parallax="0.045">
-<button type="button" class="art-frame video-motion screen short-preview" data-video="assets/视频素材/短视频/horizontal-03.mp4" data-title="横屏 03 · 转场" data-tilt data-cursor="观看" aria-label="播放横屏 03 · 转场">
+<button type="button" class="art-frame video-motion screen short-preview" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/%E7%9F%AD%E8%A7%86%E9%A2%91/horizontal-03.mp4" data-title="横屏 03 · 转场" data-tilt data-cursor="观看" aria-label="播放横屏 03 · 转场">
               <img src="assets/视频素材/短视频/horizontal-03.jpg" alt="" loading="lazy">
               <span class="film-play" aria-hidden="true">▶</span>
             <span class="art-sheen" aria-hidden="true"></span>
@@ -2675,7 +2715,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
           </li>
           <li>
             <div class="video-motion-wrap" data-parallax="0.045">
-<button type="button" class="art-frame video-motion screen short-preview" data-video="assets/视频素材/短视频/horizontal-04.mp4" data-title="横屏 04 · 转场" data-tilt data-cursor="观看" aria-label="播放横屏 04 · 转场">
+<button type="button" class="art-frame video-motion screen short-preview" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/%E7%9F%AD%E8%A7%86%E9%A2%91/horizontal-04.mp4" data-title="横屏 04 · 转场" data-tilt data-cursor="观看" aria-label="播放横屏 04 · 转场">
               <img src="assets/视频素材/短视频/horizontal-04.jpg" alt="" loading="lazy">
               <span class="film-play" aria-hidden="true">▶</span>
             <span class="art-sheen" aria-hidden="true"></span>
@@ -2685,7 +2725,7 @@ body:has(dialog[open]) .cursor-ring { border-color:rgba(243,239,233,.75);color:#
           </li>
           <li>
             <div class="video-motion-wrap" data-parallax="0.045">
-<button type="button" class="art-frame video-motion screen short-preview" data-video="assets/视频素材/短视频/horizontal-05.mp4" data-title="横屏 05 · 转场" data-tilt data-cursor="观看" aria-label="播放横屏 05 · 转场">
+<button type="button" class="art-frame video-motion screen short-preview" data-video="https://media.8iaoyu.space/R2%E5%8E%9F%E8%A7%86%E9%A2%91%E4%B8%8A%E4%BC%A0/assets/%E8%A7%86%E9%A2%91%E7%B4%A0%E6%9D%90/%E7%9F%AD%E8%A7%86%E9%A2%91/horizontal-05.mp4" data-title="横屏 05 · 转场" data-tilt data-cursor="观看" aria-label="播放横屏 05 · 转场">
               <img src="assets/视频素材/短视频/horizontal-05.jpg" alt="" loading="lazy">
               <span class="film-play" aria-hidden="true">▶</span>
             <span class="art-sheen" aria-hidden="true"></span>
@@ -4368,6 +4408,8 @@ document.querySelectorAll('.fashion-back').forEach(button => {
         activeLabel = s.label;
       }
     });
+    document.getElementById('dockShell').classList.toggle('is-cinema', activeId === '#screening');
+    document.getElementById('backToTop').hidden = !['#production','#table','#atelier'].includes(activeId);
     roomNameEl.textContent = activeLabel;
     dockBtns.forEach((b) => b.classList.toggle('is-current', b.dataset.target === activeId));
   }
@@ -5041,12 +5083,48 @@ document.querySelectorAll('.fashion-back').forEach(button => {
   requestAnimationFrame(tick);
 })();
 </script>
+<script>
+(() => {
+ const shell=document.getElementById('dockShell'),dock=shell.querySelector('.dock'),more=document.getElementById('dockMore');
+ function measure(){
+  const overflow=dock.scrollWidth>dock.clientWidth+2;
+  const remaining=dock.scrollWidth-dock.clientWidth-dock.scrollLeft;
+  shell.classList.toggle('has-more',overflow);
+  more.hidden=!overflow || remaining<3;
+  document.documentElement.style.setProperty('--navigation-height',shell.getBoundingClientRect().height+'px');
+ }
+ dock.addEventListener('scroll',measure,{passive:true});window.addEventListener('resize',measure);
+ more.addEventListener('click',()=>dock.scrollBy({left:Math.max(100,dock.clientWidth*.65),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+ document.getElementById('backToTop').addEventListener('click',()=>{
+  document.getElementById('cover').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+ });
+ const observer=new ResizeObserver(measure);observer.observe(dock);measure();
+})();
+</script>
 </body>
 </html>
 
 							<script>
                             	
 							</script>
-                        </body>
+                        <script>
+(() => {
+ const shell=document.getElementById('dockShell'),dock=shell.querySelector('.dock'),more=document.getElementById('dockMore');
+ function measure(){
+  const overflow=dock.scrollWidth>dock.clientWidth+2;
+  const remaining=dock.scrollWidth-dock.clientWidth-dock.scrollLeft;
+  shell.classList.toggle('has-more',overflow);
+  more.hidden=!overflow || remaining<3;
+  document.documentElement.style.setProperty('--navigation-height',shell.getBoundingClientRect().height+'px');
+ }
+ dock.addEventListener('scroll',measure,{passive:true});window.addEventListener('resize',measure);
+ more.addEventListener('click',()=>dock.scrollBy({left:Math.max(100,dock.clientWidth*.65),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+ document.getElementById('backToTop').addEventListener('click',()=>{
+  document.getElementById('cover').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+ });
+ const observer=new ResizeObserver(measure);observer.observe(dock);measure();
+})();
+</script>
+</body>
                         </html>
                     
